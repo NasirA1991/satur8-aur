@@ -170,34 +170,24 @@ renderer in `scripts/gen-srcinfo.sh` because GitHub's Ubuntu runners do not ship
 - Architecture: `x86_64` only, matching the upstream release artifacts and the
   CI-built binary tarball.
 - Both packages install `satur8`, `satur8-daemon`, `satur8-tray`, and
-  `satur8-gui`, the KWin effect plugin and focus script, the GNOME extension,
-  the gamescope shader, the app icon, a systemd user unit, and the desktop
-  entry.
+  `satur8-gui`, the KWin effect plugin and its source (so `satur8 repair` can
+  rebuild it), the KWin focus script, the GNOME extension, the gamescope shader,
+  the app icon, a systemd user unit, a desktop entry, and
+  `/usr/lib/environment.d/60-satur8.conf`, which puts a per-user effect rebuild
+  on KWin's plugin path.
+- The packaging mirrors upstream's `packaging/PKGBUILD`. Since v0.5.1 upstream
+  ships everything this package used to patch in `prepare()`: the KWin 6.8
+  `OffscreenEffect::drawWindow` ABI and Qt6 Qml include path, the KWin focus
+  script's `KPackageStructure`, the Wine/Proton-aware running-app picker, and
+  the identity black-screen fix. There are no local patches and no `prepare()`
+  anymore.
 - KWin's effect ABI is not stable. `satur8` builds the effect against your
-  installed KWin (`kwin>=6.8.0` at build time); `satur8-bin` includes an effect
-  built against Arch's KWin when CI produced it. After a KWin major upgrade,
-  rebuild `satur8` locally or run the `force` binary rebuild above.
-- Upstream v0.3.3 predates KWin 6.8. The source PKGBUILD's `prepare()` applies a
-  compatibility change for the new `OffscreenEffect::drawWindow` signature and
-  adds Qt6 Qml's include path for KWin 6.8 headers. The change is skipped
-  automatically once upstream ships the fix. `satur8-bin` is built from that
-  same patched source.
-- Upstream v0.3.3's KWin focus script ships `metadata.json` without
-  `KPackageStructure`, which KWin 6.x rejects with `does not match requested
-  format "KWin/Script"`. The script then never loads, so per-game profiles never
-  follow focus. `prepare()` adds the key and skips the change once upstream
-  ships the fix.
-- Upstream v0.3.3's GUI "Add running game" list is built from
-  `/proc/<pid>/exe`, so Proton/Wine titles appear as `wine64-preloader` instead
-  of their `.exe` name. `0001-gui-proton-running-apps.patch` resolves the image
-  name from `argv[0]` for Wine loader processes and filters Wine's system
-  helpers. The patch is removed once upstream ships the fix.
-- Upstream v0.3.3's KWin effect still attaches its shader at saturation `1.0`
-  but skips setting its uniforms; the GL defaults are zero, so a 0% profile
-  renders black. `0002-kwin-identity-black-screen.patch` always sets the
-  uniforms and makes the KWin backend unload the effect at identity.
-- `satur8-bin` is built from the same patched source by CI; force a rebuild
-  after these patches are published so the prebuilt package includes them.
+  installed KWin at build time; the daemon's `ExecStartPre` runs
+  `satur8 repair`, which rebuilds a stranded effect in your home directory
+  (hence `cmake` and `gcc` are runtime dependencies). `satur8-bin` includes an
+  effect built against Arch's KWin when CI produced it. After a KWin major
+  upgrade, run `satur8 repair`, rebuild `satur8` locally, or run the `force`
+  binary rebuild above.
 - Enable the per-game daemon with:
 
   ```sh

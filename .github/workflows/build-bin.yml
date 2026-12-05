@@ -122,9 +122,9 @@ jobs:
           build_dir="${RUNNER_TEMP}/satur8-bin-build"
           rm -rf "${build_dir}"
           mkdir -p "${build_dir}"
-          # The source PKGBUILD references local patch files; makepkg looks for
-          # them in the build directory, so copy them alongside it.
-          cp PKGBUILD ./*.patch "${build_dir}/"
+          # The source PKGBUILD has a single remote source; makepkg downloads it
+          # into SRCDEST, which is mapped to the build directory below.
+          cp PKGBUILD "${build_dir}/"
 
           docker run --rm \
             -e HOST_UID="$(id -u)" \
@@ -133,7 +133,7 @@ jobs:
             -w /work \
             archlinux:base-devel \
             bash -euc '
-              pacman -Syu --noconfirm --needed rust cmake kwin qt6-base qt6-declarative kcoreaddons kconfig libarchive >/tmp/pacman.log 2>&1 || { tail -50 /tmp/pacman.log; exit 1; }
+              pacman -Syu --noconfirm --needed rust cmake kwin extra-cmake-modules qt6-base qt6-declarative kcoreaddons kconfig libarchive >/tmp/pacman.log 2>&1 || { tail -50 /tmp/pacman.log; exit 1; }
               useradd -m -u "$HOST_UID" builder
               su builder -c "SRCDEST=/work makepkg --nodeps --nocheck --noconfirm"
               # Skip the separate -debug package makepkg emits; match only the

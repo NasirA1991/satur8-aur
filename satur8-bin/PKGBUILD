@@ -10,7 +10,9 @@ pkgdesc="Per-game digital vibrance for Linux (prebuilt binaries)"
 arch=('x86_64')
 url="https://github.com/NtrpyDev/satur8"
 license=('GPL-3.0-or-later')
-depends=('fontconfig' 'gcc-libs' 'glibc' 'hicolor-icon-theme')
+# Match the source package: cmake and gcc are runtime dependencies because
+# `satur8 repair` rebuilds the KWin effect after a KWin update.
+depends=('fontconfig' 'freetype2' 'gcc-libs' 'glibc' 'cmake' 'gcc')
 optdepends=('kwin: KDE Plasma Wayland backend (saturation effect)'
             'gnome-shell: GNOME Wayland backend (Shell extension)'
             'gamescope: universal fallback backend for niche compositors'
